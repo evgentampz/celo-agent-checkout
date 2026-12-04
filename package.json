@@ -7,7 +7,8 @@
   "scripts": {
     "demo": "node src/agent.mjs",
     "register": "node scripts/register-8004.mjs",
-    "check": "node --check src/attribution.mjs && node --check src/agent-vault.mjs && node --check src/agent.mjs && node --check scripts/register-8004.mjs"
+    "check": "node --check src/attribution.mjs && node --check src/agent-vault.mjs && node --check src/agent.mjs && node --check scripts/register-8004.mjs && node --check scripts/check-tag.mjs",
+    "check:tag": "node scripts/check-tag.mjs"
   },
   "dependencies": {
     "@agentvault/playwright": "https://app.agentvault.io/sdk/agentvault-playwright.tgz",
