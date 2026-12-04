@@ -9,7 +9,11 @@
 This is a small agent demo. When you give it a task, it does two things:
 
 1. **Buy a tiny piece of online data for a real job.** The real job is: *buy one cheap data/API lookup used in a Russian microtask-exchange research workflow* (for example, fetch a small on-chain/data point through a paid API so the research notes have a verifiable paid source). The agent calls a paid service on `https://usebuy.ai/` (buy gateway) using the x402 payment protocol. It reads the price, refuses if the price is more than $0.05, signs the payment locally, and only then retries the request. It prints the result and the payment/settlement transaction hash.
-2. **Sign in on a regular website via Agent Vault (Self) — real integration, fail-closed.** Before the x402 step, the agent runs a real Agent Vault flow using the installed SDK (`@agentvault/playwright`, from the official tarball): it fetches the token catalog for the target URL (`GET {SELF_AGENT_PAY_API_URL}/v1/tokens?url=<encoded>` with Bearer auth), selects the login entry for that URL, launches a browser through the Agent Vault proxy, and fills identifier/password (and TOTP where present, filled from the vault if present) with **mock tokens only**. **No real credential ever reaches the agent** — the proxy substitutes real values inside its own browser. If the key/target/SDK is missing or the flow fails, it prints a clear reason and continues to the x402 step (it never fakes a sign-in). Default target: `https://news.ycombinator.com/login` (chosen because it is a plain username/password form for a low-value account with no personal data and no KYC).
+2. **Sign in on a regular website via Agent Vault (Self) — real integration, fail-closed.** Before the x402 step, the agent can do a real Agent Vault sign-in. Two routes exist (see [Agent Vault setup](#agent-vault-setup-real-flow-human-steps-required)):
+   - **(a) Primary — hosted MCP OAuth route (no API key).** Connect OpenCode to the hosted Agent Vault MCP server (`https://mcp.agentvault.io/mcp`, OAuth dynamic registration) and run the sign-in prompt. The agent uses MCP tools (`get_token_catalog`, `open_page`, `fill_login`) with vault tokens; **real credentials never reach the agent**. Phone-friendly steps: [`demo/AGENT_VAULT_MCP.md`](demo/AGENT_VAULT_MCP.md). Prompt: [`demo/SIGNIN_PROMPT.md`](demo/SIGNIN_PROMPT.md).
+   - **(b) Optional — local SDK + API key route.** The repo also includes a local Agent Vault flow using the installed SDK (`@agentvault/playwright`, official tarball): it fetches the token catalog for the target URL (`GET {SELF_AGENT_PAY_API_URL}/v1/tokens?url=<encoded>` with Bearer auth), selects the login entry, launches a browser through the Agent Vault proxy, and fills identifier/password (and TOTP where present, filled from the vault if present) with **mock tokens only**. This route needs a vault API key (`av_...`) in `.env` and is for users who have one; it is **not required** for the MCP route.
+
+   If the chosen route is not configured or the flow fails, it prints a clear reason and continues to the x402 step (it never fakes a sign-in). Default target: `https://news.ycombinator.com/login` (plain username/password form, low-value account, no personal data, no KYC).
 
 This is honest demo software, not a production wallet.
 
@@ -21,9 +25,9 @@ This is honest demo software, not a production wallet.
 | Fail closed if price > $0.05 | **Implemented** (preflight price check before signing). |
 | ERC-8004 agent identity registration on Celo mainnet | **Implemented script** (`scripts/register-8004.mjs`). Real run requires funded key + attribution tag. |
 | ERC-8021 attribution tag appended to every tx we send | **Implemented** (`src/attribution.mjs`, used by registration script). See warning below. |
-| Agent Vault: config/env + token catalog fetch (`GET /v1/tokens?url=...`, bearer auth) + target matching + fail-closed wiring | **Implemented in code** (`src/agent-vault.mjs`, wired before x402 in `src/agent.mjs`). |
-| Agent Vault: browser sign-in via proxy using `@agentvault/playwright` SDK (tarball) | **Implemented in code** (real SDK API: `tokensForUrl` + `chromium.launch` + page fill/submit). Requires human vault setup + valid key; fails closed with a clear reason when not configured. |
-| Agent Vault end-to-end sign-in on a real site | **Needs human setup** (vault account + stored Hacker News login + API key). Not faked. |
+| Agent Vault: hosted MCP OAuth route (primary, no API key) | **Documented / configured** (remote MCP `agent-vault` → `https://mcp.agentvault.io/mcp`; see `demo/AGENT_VAULT_MCP.md` + `demo/SIGNIN_PROMPT.md`). Requires human OAuth sign-in + vault access selection; not faked. |
+| Agent Vault: local SDK route (optional, API key) — config/env + token catalog fetch + proxy browser sign-in via `@agentvault/playwright` | **Implemented in code** (`src/agent-vault.mjs`, wired before x402 in `src/agent.mjs`; real SDK API: `tokensForUrl` + `chromium.launch`). For users who have an API key; fails closed with a clear reason when not configured. |
+| Agent Vault end-to-end sign-in on a real site | **Needs human setup** (vault account + stored login + MCP OAuth access, or API key for SDK route). **No real end-to-end run yet.** Not faked. |
 | Self Agent ID (ERC-8004 proof-of-human) | **Not used / not required.** No personal KYC and no Self Agent ID. |
 
 ## The real job / user
@@ -53,13 +57,14 @@ npm install
 cp .env.example .env
 ```
 
-The Agent Vault Playwright SDK is **not on npm**; install it from the official tarball (exact documented command):
+The Agent Vault Playwright SDK is **not on npm**. It is only needed for the **optional local SDK route** (route b). The primary hosted MCP OAuth route needs no SDK and no API key.
 
 ```sh
+# Optional (SDK route only): install the Agent Vault Playwright SDK from the official tarball
 npm install https://app.agentvault.io/sdk/agentvault-playwright.tgz
 ```
 
-(`npm install` in this repo already includes it as a dependency; the command above is the explicit documented install.)
+(`npm install` in this repo already includes it as a dependency for the optional SDK route; the command above is the explicit documented install.)
 
 Edit `.env`:
 
@@ -67,7 +72,7 @@ Edit `.env`:
 - `ATTRIBUTION_TAG` — your real ERC-8021 code (see warning below).
 - `CELO_RPC_URL` — defaults to `https://forno.celo.org`.
 - `BUY_SERVICE_URL` — defaults to a cheap buy gateway endpoint (`https://gateway.usebuy.ai/chainstack/celo`).
-- `SELF_AGENT_PAY_API_KEY` / `SELF_AGENT_PAY_API_URL` / `SELF_AGENT_PAY_PROXY_URL` / `VAULT_TARGET_URL` — Agent Vault (see below).
+- `SELF_AGENT_PAY_API_KEY` / `SELF_AGENT_PAY_API_URL` / `SELF_AGENT_PAY_PROXY_URL` / `VAULT_TARGET_URL` — Agent Vault **optional SDK route only** (not needed for the MCP OAuth route). See below.
 
 ## Exact demo commands
 
@@ -102,30 +107,41 @@ Notes: the default demo buys with USDC pricing on the buy gateway; fund the wall
 
 ## Agent Vault setup (real flow, human steps required)
 
-Agent Vault cannot be set up non-interactively. A human must do these steps once:
+Agent Vault cannot be set up non-interactively. A human must do the vault-side setup once. **No real end-to-end sign-in run is claimed yet.**
 
-1. Open **https://app.agentvault.io** and sign in with email. The account is created on first sign-in. **No card required for sign-up. No KYC / no Self Agent ID.**
-2. **Create (or use) a Hacker News account and add that login to the Agent Vault.**
-3. Create/copy an API key (`av_...`). **The key is shown once** — copy it then. Put it in `.env` as `SELF_AGENT_PAY_API_KEY`.
+### (a) Primary: hosted MCP OAuth route (no API key)
 
-Then set `VAULT_TARGET_URL` in `.env` to the sign-in page for that stored login (default: `https://news.ycombinator.com/login`). On the first fill you may need to approve the new destination in the Agent Vault dashboard.
+Use this when you cannot safely paste an API key into the VM (e.g. on a phone). No API key is needed.
 
-How it works (and why it's safe): the agent uses the `@agentvault/playwright` SDK (installed from the official tarball, not on npm). It fetches the token catalog from `GET {SELF_AGENT_PAY_API_URL}/v1/tokens?url=<encoded>` with `Authorization: Bearer $SELF_AGENT_PAY_API_KEY`, selects the login entry for the target URL, then drives a browser through the Agent Vault proxy (`SELF_AGENT_PAY_PROXY_URL`, default `wss://proxy.agentvault.io/v1`). The agent fills identifier/password (and **2FA/TOTP where present**, filled from the vault if present) with **mock tokens only** — the **real credentials never reach the agent**; the proxy substitutes real values inside its own browser.
+- MCP server: `https://mcp.agentvault.io/mcp` (streamable HTTP, OAuth dynamic registration). Preconfigured in this workspace as remote MCP `agent-vault`.
+- Tools: `get_token_catalog`, `open_page`, `fill_login`.
+- Exact phone-friendly steps: [`demo/AGENT_VAULT_MCP.md`](demo/AGENT_VAULT_MCP.md)
+- Ready-to-paste agent prompt: [`demo/SIGNIN_PROMPT.md`](demo/SIGNIN_PROMPT.md)
 
-SDK install (exact documented command; package is not on npm):
+Short version: in OpenCode run `/mcps` → `agent-vault` → sign in; if the `127.0.0.1` callback fails on phone, copy the whole callback URL from the address bar and paste it into OpenCode; ask the agent to call `get_token_catalog`; then in Vault go to **Connected apps → agent-vault → Choose access**, enable login/identity access, save.
+
+### (b) Optional: local SDK + API key route
+
+For a user who has an Agent Vault API key and wants the local scripted flow (`src/agent-vault.mjs`). This route is **optional**; the MCP route above does not use it.
+
+Human setup (one-time): sign in at https://app.agentvault.io (email; no card for sign-up; no KYC / no Self Agent ID), store a login for the target site, create/copy an API key (`av_...`, shown once) and put it in `.env` as `SELF_AGENT_PAY_API_KEY`. Set `VAULT_TARGET_URL` to the sign-in page (default `https://news.ycombinator.com/login`). On first fill you may need to approve the destination in the vault dashboard. Detailed checklist: [`demo/VAULT_SETUP.md`](demo/VAULT_SETUP.md).
+
+How it works (safety): the agent uses the `@agentvault/playwright` SDK (official tarball, not on npm). It fetches the token catalog from `GET {SELF_AGENT_PAY_API_URL}/v1/tokens?url=<encoded>` with `Authorization: Bearer $SELF_AGENT_PAY_API_KEY`, selects the login entry for the target URL, then drives a browser through the Agent Vault proxy (`SELF_AGENT_PAY_PROXY_URL`, default `wss://proxy.agentvault.io/v1`). The agent fills identifier/password (and **2FA/TOTP where present**, filled from the vault if present) with **mock tokens only** — the **real credentials never reach the agent**; the proxy substitutes real values inside its own browser.
+
+SDK install (optional, SDK route only; package is not on npm):
 
 ```sh
 npm install https://app.agentvault.io/sdk/agentvault-playwright.tgz
 ```
 
-Environment variables (see `.env.example`):
+Environment variables for the SDK route (see `.env.example`; not needed for MCP route):
 
-- `SELF_AGENT_PAY_API_KEY` — your Agent Vault API key (`av_...`, shown once).
+- `SELF_AGENT_PAY_API_KEY` — your Agent Vault API key (`av_...`, shown once). **Optional** (SDK route only).
 - `SELF_AGENT_PAY_API_URL` — API base (default `https://api.agentvault.io`).
 - `SELF_AGENT_PAY_PROXY_URL` — proxy WS URL (default `wss://proxy.agentvault.io/v1`).
 - `VAULT_TARGET_URL` — sign-in page URL for the stored login (default `https://news.ycombinator.com/login`).
 
-Current code status: token catalog fetch + proxy browser sign-in are implemented for real via the installed SDK (`tokensForUrl` + `chromium.launch`). It fails closed with a clear reason if the key/target/SDK is missing or the flow fails, and it never fakes a sign-in. The x402 demo still runs. No real end-to-end sign-in run is claimed here; a real run requires the human vault setup above.
+Current code status: the local SDK route is implemented for real in code (`tokensForUrl` + `chromium.launch`) and fails closed with a clear reason when not configured. The hosted MCP OAuth route is documented/configured for no-API-key use. The x402 demo still runs. **No real end-to-end sign-in run is claimed here**; a real run requires the human vault setup above.
 
 ## ERC-8021 attribution tag warning (important)
 
@@ -146,6 +162,9 @@ The hackathon rules require an ERC-8021 attribution tag appended to the calldata
 ## Links
 
 - Agent Vault docs: https://docs.agentvault.io/
+- Agent Vault MCP skill: https://mcp.agentvault.io/skill.md
+- Agent Vault MCP tool reference: https://docs.agentvault.io/mcp/tool-reference
+- Agent Vault quickstart (MCP): https://docs.agentvault.io/get-started/quickstart
 - Agent Vault env vars: https://docs.agentvault.io/reference/environment-variables
 - Agent Vault HTTP API: https://docs.agentvault.io/reference/http-api
 - Agent Vault sign-in guide: https://docs.agentvault.io/guides/sign-in
