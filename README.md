@@ -21,13 +21,13 @@ This is honest demo software, not a production wallet.
 
 | Item | Status |
 |---|---|
-| x402 paid request flow (402 challenge → price check → local EIP-3009 sign → retry with payment) | **Implemented in code** (`src/agent.mjs`). Real mainnet run requires funded demo key. |
+| x402 paid request flow (402 challenge → price check → local EIP-3009 sign → retry with payment) | **Implemented in code** (`src/agent.mjs`). **Pending real on-chain run** (requires funded demo key). |
 | Fail closed if price > $0.05 | **Implemented** (preflight price check before signing). |
-| ERC-8004 agent identity registration on Celo mainnet | **Implemented script** (`scripts/register-8004.mjs`). Real run requires funded key + attribution tag. |
+| ERC-8004 agent identity registration on Celo mainnet | **Implemented script** (`scripts/register-8004.mjs`). **Pending real on-chain run** (requires funded key + hackathon attribution tag). |
 | ERC-8021 attribution tag appended to every tx we send | **Implemented** (`src/attribution.mjs`, used by registration script). See warning below. |
-| Agent Vault: hosted MCP OAuth route (primary, no API key) | **Documented / configured** (remote MCP `agent-vault` → `https://mcp.agentvault.io/mcp`; see `demo/AGENT_VAULT_MCP.md` + `demo/SIGNIN_PROMPT.md`). Requires human OAuth sign-in + vault access selection; not faked. |
+| Agent Vault: hosted MCP OAuth route (primary, no API key) | **Documented / configured** (remote MCP `agent-vault` → `https://mcp.agentvault.io/mcp`; see `demo/AGENT_VAULT_MCP.md` + `demo/SIGNIN_PROMPT.md`). |
 | Agent Vault: local SDK route (optional, API key) — config/env + token catalog fetch + proxy browser sign-in via `@agentvault/playwright` | **Implemented in code** (`src/agent-vault.mjs`, wired before x402 in `src/agent.mjs`; real SDK API: `tokensForUrl` + `chromium.launch`). For users who have an API key; fails closed with a clear reason when not configured. |
-| Agent Vault end-to-end sign-in on a real site | **Needs human setup** (vault account + stored login + MCP OAuth access, or API key for SDK route). **No real end-to-end run yet.** Not faked. |
+| Agent Vault end-to-end sign-in on a real site | **VERIFIED (real run, 2026-12-04)** via hosted MCP OAuth route. Evidence: [`demo/SIGNIN_EVIDENCE.md`](demo/SIGNIN_EVIDENCE.md). Mock tokens only; no credentials printed. |
 | Self Agent ID (ERC-8004 proof-of-human) | **Not used / not required.** No personal KYC and no Self Agent ID. |
 
 ## The real job / user
@@ -107,7 +107,7 @@ Notes: the default demo buys with USDC pricing on the buy gateway; fund the wall
 
 ## Agent Vault setup (real flow, human steps required)
 
-Agent Vault cannot be set up non-interactively. A human must do the vault-side setup once. **No real end-to-end sign-in run is claimed yet.**
+Agent Vault cannot be set up non-interactively. A human must do the vault-side setup once. A **real end-to-end sign-in run is now verified** (2026-12-04, hosted MCP OAuth route) — see [`demo/SIGNIN_EVIDENCE.md`](demo/SIGNIN_EVIDENCE.md). The x402 payment and ERC-8004 registration remain pending real on-chain runs.
 
 ### (a) Primary: hosted MCP OAuth route (no API key)
 
@@ -141,7 +141,7 @@ Environment variables for the SDK route (see `.env.example`; not needed for MCP 
 - `SELF_AGENT_PAY_PROXY_URL` — proxy WS URL (default `wss://proxy.agentvault.io/v1`).
 - `VAULT_TARGET_URL` — sign-in page URL for the stored login (default `https://news.ycombinator.com/login`).
 
-Current code status: the local SDK route is implemented for real in code (`tokensForUrl` + `chromium.launch`) and fails closed with a clear reason when not configured. The hosted MCP OAuth route is documented/configured for no-API-key use. The x402 demo still runs. **No real end-to-end sign-in run is claimed here**; a real run requires the human vault setup above.
+Current code status: the local SDK route is implemented for real in code (`tokensForUrl` + `chromium.launch`) and fails closed with a clear reason when not configured. The hosted MCP OAuth route is documented/configured for no-API-key use. A real end-to-end sign-in run was verified on 2026-12-04 (hosted MCP OAuth route; see [`demo/SIGNIN_EVIDENCE.md`](demo/SIGNIN_EVIDENCE.md)). The x402 paid flow and ERC-8004 registration are implemented but **still pending real on-chain runs** (need funded key + hackathon attribution tag).
 
 ## ERC-8021 attribution tag warning (important)
 
