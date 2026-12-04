@@ -21,13 +21,14 @@ This is honest demo software, not a production wallet.
 
 | Item | Status |
 |---|---|
-| x402 paid request flow (402 challenge → price check → local EIP-3009 sign → retry with payment) | **Implemented in code** (`src/agent.mjs`). **Pending real on-chain run** (requires funded demo key). |
-| Fail closed if price > $0.05 | **Implemented** (preflight price check before signing). |
-| ERC-8004 agent identity registration on Celo mainnet | **Implemented script** (`scripts/register-8004.mjs`). **Pending real on-chain run** (requires funded key + hackathon attribution tag). |
-| ERC-8021 attribution tag appended to every tx we send | **Implemented** (`src/attribution.mjs`, used by registration script). See warning below. |
+| x402 paid request flow (402 challenge → price check → local EIP-3009 sign → retry with payment) | **VERIFIED (real mainnet run, 2026-12-04).** Paid $0.01 USDT via buy gateway; HTTP 200, JSON-RPC result `0x50964f2`; settlement tx `0x0b7689…1650`. Evidence: [`demo/ONCHAIN_EVIDENCE.md`](demo/ONCHAIN_EVIDENCE.md). |
+| Fail closed if price > $0.05 | **Implemented / enforced** (preflight price check before signing; verified PASS at $0.01 in real run). |
+| ERC-8004 agent identity registration on Celo mainnet | **VERIFIED (real mainnet run, 2026-12-04).** agentId **10251**, tx `0x20bb80…e6f7a`, registry `0x8004A169…9a432`. Evidence: [`demo/ONCHAIN_EVIDENCE.md`](demo/ONCHAIN_EVIDENCE.md), https://8004scan.io/agent/10251. |
+| ERC-8021 attribution tag appended to every tx we send | **Implemented / verified on registration tx** (`src/attribution.mjs`; verifyTx `{"codes":["celo_011f8f8a29c5"],"schemaId":0}`). See warning below. |
 | Agent Vault: hosted MCP OAuth route (primary, no API key) | **Documented / configured** (remote MCP `agent-vault` → `https://mcp.agentvault.io/mcp`; see `demo/AGENT_VAULT_MCP.md` + `demo/SIGNIN_PROMPT.md`). |
 | Agent Vault: local SDK route (optional, API key) — config/env + token catalog fetch + proxy browser sign-in via `@agentvault/playwright` | **Implemented in code** (`src/agent-vault.mjs`, wired before x402 in `src/agent.mjs`; real SDK API: `tokensForUrl` + `chromium.launch`). For users who have an API key; fails closed with a clear reason when not configured. |
 | Agent Vault end-to-end sign-in on a real site | **VERIFIED (real run, 2026-12-04)** via hosted MCP OAuth route. Evidence: [`demo/SIGNIN_EVIDENCE.md`](demo/SIGNIN_EVIDENCE.md). Mock tokens only; no credentials printed. |
+| Loops House registration | **PENDING (human).** Assigned attribution code must be confirmed at the time of registration. |
 | Self Agent ID (ERC-8004 proof-of-human) | **Not used / not required.** No personal KYC and no Self Agent ID. |
 
 ## The real job / user
@@ -107,7 +108,7 @@ Notes: the default demo buys with USDC pricing on the buy gateway; fund the wall
 
 ## Agent Vault setup (real flow, human steps required)
 
-Agent Vault cannot be set up non-interactively. A human must do the vault-side setup once. A **real end-to-end sign-in run is now verified** (2026-12-04, hosted MCP OAuth route) — see [`demo/SIGNIN_EVIDENCE.md`](demo/SIGNIN_EVIDENCE.md). The x402 payment and ERC-8004 registration remain pending real on-chain runs.
+Agent Vault cannot be set up non-interactively. A human must do the vault-side setup once. A **real end-to-end sign-in run is verified** (2026-12-04, hosted MCP OAuth route) — see [`demo/SIGNIN_EVIDENCE.md`](demo/SIGNIN_EVIDENCE.md). The x402 payment and ERC-8004 registration are also **verified on Celo mainnet** (2026-12-04) — see [`demo/ONCHAIN_EVIDENCE.md`](demo/ONCHAIN_EVIDENCE.md). Loops House registration remains pending the human (assigned attribution code must be confirmed then).
 
 ### (a) Primary: hosted MCP OAuth route (no API key)
 
@@ -141,7 +142,7 @@ Environment variables for the SDK route (see `.env.example`; not needed for MCP 
 - `SELF_AGENT_PAY_PROXY_URL` — proxy WS URL (default `wss://proxy.agentvault.io/v1`).
 - `VAULT_TARGET_URL` — sign-in page URL for the stored login (default `https://news.ycombinator.com/login`).
 
-Current code status: the local SDK route is implemented for real in code (`tokensForUrl` + `chromium.launch`) and fails closed with a clear reason when not configured. The hosted MCP OAuth route is documented/configured for no-API-key use. A real end-to-end sign-in run was verified on 2026-12-04 (hosted MCP OAuth route; see [`demo/SIGNIN_EVIDENCE.md`](demo/SIGNIN_EVIDENCE.md)). The x402 paid flow and ERC-8004 registration are implemented but **still pending real on-chain runs** (need funded key + hackathon attribution tag).
+Current code status: the local SDK route is implemented for real in code (`tokensForUrl` + `chromium.launch`) and fails closed with a clear reason when not configured. The hosted MCP OAuth route is documented/configured for no-API-key use. Real runs verified on 2026-12-04: Agent Vault sign-in ([`demo/SIGNIN_EVIDENCE.md`](demo/SIGNIN_EVIDENCE.md)), x402 paid purchase, and ERC-8004 registration ([`demo/ONCHAIN_EVIDENCE.md`](demo/ONCHAIN_EVIDENCE.md), https://8004scan.io/agent/10251). **Loops House registration remains pending the human** (assigned attribution code must be confirmed at registration time).
 
 ## ERC-8021 attribution tag warning (important)
 

@@ -61,10 +61,15 @@ function pickAccept(paymentRequired) {
   const accepts = paymentRequired?.accepts || paymentRequired?.paymentRequirements || [];
   const list = Array.isArray(accepts) ? accepts : [];
   if (list.length === 0) return null;
-  const preferred = list.find(
+  // Prefer the asset this demo actually holds (USDT from the hackathon faucet).
+  const usdt = list.find(
+    (a) => a.network === "eip155:42220" && String(a.asset || "").toLowerCase() === "0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e".toLowerCase(),
+  );
+  if (usdt) return usdt;
+  const usdc = list.find(
     (a) => a.network === "eip155:42220" && String(a.asset || "").toLowerCase() === "0xcebA9300f2b948710d2653dD7B07f33A8B32118C".toLowerCase(),
   );
-  return preferred || list[0];
+  return usdc || list[0];
 }
 
 function usdAmountFromAccept(accept) {
@@ -168,7 +173,16 @@ async function runX402Purchase(task) {
 
   // 3) Pay using @x402/fetch (handles 402 -> sign EIP-3009/Permit2 -> retry with payment).
   console.log("Step 2: signing payment locally and retrying with X-PAYMENT ...");
-  const client = new x402Client();
+  // Default selector takes accepts[0] (USDC). We only hold USDT from the faucet,
+  // so force the USDT accept explicitly; otherwise the gateway verifies a
+  // signature against a token with zero balance.
+  const client = new x402Client((_version, accepts) => {
+    const list = Array.isArray(accepts) ? accepts : [];
+    const usdt = list.find((a) =>
+      String(a?.asset || "").toLowerCase() === "0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e",
+    );
+    return usdt || list[0];
+  });
   // Spend controls: atomic cap per payment, in token base units (6 decimals for USDC).
   const capBaseUnits = Math.floor(MAX_SPEND_USD * 10 ** price.decimals).toString();
   client.setSpendControls({
