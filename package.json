@@ -1,0 +1,23 @@
+{
+  "name": "celo-agent-checkout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Celo hackathon demo: agent buys a cheap data lookup on buy/usebuy.ai via x402, with ERC-8004 identity and ERC-8021 attribution on Celo mainnet.",
+  "scripts": {
+    "demo": "node src/agent.mjs",
+    "register": "node scripts/register-8004.mjs",
+    "check": "node --check src/attribution.mjs && node --check src/agent-vault.mjs && node --check src/agent.mjs && node --check scripts/register-8004.mjs"
+  },
+  "dependencies": {
+    "@agentvault/playwright": "https://app.agentvault.io/sdk/agentvault-playwright.tgz",
+    "@celo/attribution-tags": "^0.7.0",
+    "@x402/evm": "^2.26.0",
+    "@x402/fetch": "^2.26.0",
+    "dotenv": "^16.4.5",
+    "viem": "^2.38.5"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
