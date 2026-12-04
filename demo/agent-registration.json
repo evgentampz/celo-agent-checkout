@@ -1,7 +1,7 @@
 {
   "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "name": "celo-agent-checkout",
-  "description": "Hackathon demo agent (Track 2: Agent Vault / x402). Buys a cheap on-chain data lookup on buy/usebuy.ai via x402 for a Russian microtask-exchange research workflow. Agent Vault sign-in/checkout is documented as a TODO requiring user setup.",
+  "description": "Hackathon demo agent (Track 2: Agent Vault / x402). Buys a cheap on-chain data lookup on buy/usebuy.ai via x402 for a Russian microtask-exchange research workflow. Agent Vault sign-in to Hacker News is verified; see demo/SIGNIN_EVIDENCE.md.",
   "image": "https://raw.githubusercontent.com/evgentampz/celo-agent-checkout/main/demo/agent-card.png",
   "services": [
     {
@@ -9,12 +9,12 @@
       "endpoint": "https://github.com/evgentampz/celo-agent-checkout"
     }
   ],
-  "x402Support": false,
+  "x402Support": true,
   "active": true,
   "supportedTrust": ["reputation"],
   "registrations": [
     {
-      "agentId": "REPLACE_AFTER_REGISTRATION",
+      "agentId": "10251",
       "agentRegistry": "eip155:42220:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
     }
   ]
