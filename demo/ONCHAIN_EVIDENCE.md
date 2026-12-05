@@ -51,7 +51,7 @@ verifyTx: {"codes":["celo_011f8f8a29c5"],"schemaId":0}
 ## 3) x402 paid request (real purchase)
 
 - Service: `https://gateway.usebuy.ai/chainstack/celo`
-- Job: buy one cheap data/API lookup used in a Russian microtask-exchange research workflow (Celo JSON-RPC `eth_blockNumber` via buy gateway).
+- Job: buy a cheap, verifiable on-chain data point (current Celo block number) for a research workflow (Celo JSON-RPC `eth_blockNumber` via buy gateway).
 - 402 challenge asset: `0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e` (USDT on Celo mainnet)
 - Amount: `10000` base units = **$0.01** (USDT, 6 decimals)
 - Price cap enforced by code: **$0.05** (challenge amount <= cap → PASS)

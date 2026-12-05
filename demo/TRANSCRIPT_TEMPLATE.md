@@ -18,7 +18,7 @@ Filled run record. Agent Vault sign-in, ERC-8004 registration, and the x402 paid
 
 ## Command
 ```sh
-npm run demo -- "Find current Celo block number for Russian microtask-exchange research"
+npm run demo -- "Find current Celo block number for a research workflow"
 ```
 
 ## Observed output

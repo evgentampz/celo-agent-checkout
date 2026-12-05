@@ -14,7 +14,7 @@
  *     - prints the result and settlement tx hash
  *
  * Usage:
- *   npm run demo -- "find current Celo block number for microtask research"
+ *   npm run demo -- "Find current Celo block number for a research workflow"
  *   BUY_SERVICE_URL=... VAULT_TARGET_URL=https://example.com/login npm run demo -- "my task"
  */
 import "dotenv/config";
@@ -36,7 +36,7 @@ function requireEnv(name) {
 
 function parseTask() {
   const args = process.argv.slice(2).filter((a) => a !== "--");
-  return args.join(" ").trim() || "Cheap on-chain data lookup for Russian microtask-exchange research (Celo block number).";
+  return args.join(" ").trim() || "Buy a cheap, verifiable on-chain data point (current Celo block number) for a research workflow.";
 }
 
 /** Decode x402 payment requirements from a 402 response (header or JSON body). */

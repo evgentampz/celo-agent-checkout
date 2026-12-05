@@ -8,7 +8,7 @@
 
 This is a small agent demo. When you give it a task, it does two things:
 
-1. **Buy a tiny piece of online data for a real job.** The real job is: *buy one cheap data/API lookup used in a Russian microtask-exchange research workflow* (for example, fetch a small on-chain/data point through a paid API so the research notes have a verifiable paid source). The agent calls a paid service on `https://usebuy.ai/` (buy gateway) using the x402 payment protocol. It reads the price, refuses if the price is more than $0.05, signs the payment locally, and only then retries the request. It prints the result and the payment/settlement transaction hash.
+1. **Buy a tiny piece of online data for a real job.** The real job is: *buy a cheap, verifiable on-chain data point (the current Celo block number) for a research workflow* (a small paid API lookup so the research notes have a verifiable paid source). The agent calls a paid service on `https://usebuy.ai/` (buy gateway) using the x402 payment protocol. It reads the price, refuses if the price is more than $0.05, signs the payment locally, and only then retries the request. It prints the result and the payment/settlement transaction hash.
 2. **Sign in on a regular website via Agent Vault (Self) — real integration, fail-closed.** Before the x402 step, the agent can do a real Agent Vault sign-in. Two routes exist (see [Agent Vault setup](#agent-vault-setup-real-flow-human-steps-required)):
    - **(a) Primary — hosted MCP OAuth route (no API key).** Connect OpenCode to the hosted Agent Vault MCP server (`https://mcp.agentvault.io/mcp`, OAuth dynamic registration) and run the sign-in prompt. The agent uses MCP tools (`get_token_catalog`, `open_page`, `fill_login`) with vault tokens; **real credentials never reach the agent**. Phone-friendly steps: [`demo/AGENT_VAULT_MCP.md`](demo/AGENT_VAULT_MCP.md). Prompt: [`demo/SIGNIN_PROMPT.md`](demo/SIGNIN_PROMPT.md).
    - **(b) Optional — local SDK + API key route.** The repo also includes a local Agent Vault flow using the installed SDK (`@agentvault/playwright`, official tarball): it fetches the token catalog for the target URL (`GET {SELF_AGENT_PAY_API_URL}/v1/tokens?url=<encoded>` with Bearer auth), selects the login entry, launches a browser through the Agent Vault proxy, and fills identifier/password (and TOTP where present, filled from the vault if present) with **mock tokens only**. This route needs a vault API key (`av_...`) in `.env` and is for users who have one; it is **not required** for the MCP route.
@@ -34,8 +34,8 @@ This is honest demo software, not a production wallet.
 ## The real job / user
 
 - **User:** evgentampz
-- **Job:** buy one cheap data/API lookup used in a Russian microtask-exchange research workflow.
-- **How the demo maps to the job:** the agent pays for a small on-chain/data lookup (default: Celo `eth_blockNumber` via the buy gateway) that can be recorded as a verifiable paid data point in the research workflow. The task text is passed on the command line so the same paid-lookup pattern can be aimed at the specific research query.
+- **Job:** buy a cheap, verifiable on-chain data point (the current Celo block number) for a research workflow.
+- **How the demo maps to the job:** the agent pays for a small on-chain data lookup (default: Celo `eth_blockNumber` via the buy gateway) that can be recorded as a verifiable paid data point in the research workflow. The task text is passed on the command line so the same paid-lookup pattern can be aimed at a specific research query.
 
 ## Repo contents
 
@@ -86,7 +86,7 @@ npm run check
 Run the paid x402 demo (real mainnet payment; needs funded key):
 
 ```sh
-npm run demo -- "Find current Celo block number for Russian microtask-exchange research"
+npm run demo -- "Find current Celo block number for a research workflow"
 ```
 
 Register the agent identity on ERC-8004 (real mainnet tx; needs funded key + real attribution tag):
