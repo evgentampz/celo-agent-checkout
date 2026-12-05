@@ -48,6 +48,15 @@ registry: 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432
 verifyTx: {"codes":["celo_011f8f8a29c5"],"schemaId":0}
 ```
 
+### 2b) Assigned attribution code from Loops House
+
+After enrollment, the platform assigned code `celo_9b3106eb3013` (NOT the self-derived `celo_011f8f8a29c5`). Only the assigned code is credited by the event. The code was wired into `src/attribution.mjs` via `ATTRIBUTION_TAG`, and a fresh tagged transaction was sent from the agent wallet:
+
+- Tx: `0xa67c2fec98982035bf437f42a2e9e9841aa20fe8dbd06da1b3737f0dd9f81f24`
+- Explorer: https://celoscan.io/tx/0xa67c2fec98982035bf437f42a2e9e9841aa20fe8dbd06da1b3737f0dd9f81f24
+- `verifyTx`: `{"codes":["celo_9b3106eb3013"],"schemaId":0}`
+- Loops House "Verify tag" accepted this hash; "Check on Celo" accepted the ERC-8004 identity; the playground shows **ALL SET**.
+
 ## 3) x402 paid request (real purchase)
 
 - Service: `https://gateway.usebuy.ai/chainstack/celo`

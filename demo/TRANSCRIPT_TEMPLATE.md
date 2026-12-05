@@ -14,7 +14,7 @@ Filled run record. Agent Vault sign-in, ERC-8004 registration, and the x402 paid
 - Wallet address (public): 0x866CB926B016EEBF3bE41319d80968936146981E
 - CELO balance (after faucet claims): 0.25 CELO
 - USDT balance (after faucet claims): 0.1 USDT
-- ATTRIBUTION_TAG set: yes (used for ERC-8004 registration tx; verifyTx returned code `celo_011f8f8a29c5`)
+- ATTRIBUTION_TAG set: yes (Loops House assigned `celo_9b3106eb3013`; verifyTx on tagged tx `0xa67c2fec98982035bf437f42a2e9e9841aa20fe8dbd06da1b3737f0dd9f81f24` returned `{"codes":["celo_9b3106eb3013"],"schemaId":0}`; the playground shows ALL SET)
 
 ## Command
 ```sh
@@ -54,7 +54,10 @@ npm run register
 - agentId: **10251**
 - 8004scan URL: https://8004scan.io/agent/10251
 - Registry: `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`
-- verifyTx: `{"codes":["celo_011f8f8a29c5"],"schemaId":0}`
+- verifyTx on registration tx: `{"codes":["celo_011f8f8a29c5"],"schemaId":0}` (self-derived code, not credited by the event)
+- Assigned code used for scoring: `celo_9b3106eb3013`
+- Tagged tx accepted by Loops House: `0xa67c2fec98982035bf437f42a2e9e9841aa20fe8dbd06da1b3737f0dd9f81f24`
+- verifyTx on tagged tx: `{"codes":["celo_9b3106eb3013"],"schemaId":0}`
 - Evidence: [`demo/ONCHAIN_EVIDENCE.md`](./ONCHAIN_EVIDENCE.md)
 
 ## Notes / issues
