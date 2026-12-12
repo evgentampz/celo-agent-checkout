@@ -24,6 +24,7 @@ import { celo } from "viem/chains";
 import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { signInWithVault } from "./agent-vault.mjs";
+import { checkBeforePay } from "./vet402.mjs";
 
 const MAX_SPEND_USD = Number(process.env.MAX_SPEND_USD || "0.05");
 const DEFAULT_SERVICE_URL = "https://gateway.usebuy.ai/chainstack/celo";
@@ -169,6 +170,13 @@ async function runX402Purchase(task) {
     );
   }
   console.log(`Price check OK: $${price.usd} <= $${MAX_SPEND_USD}`);
+
+  // Optional: ask vet402 about this seller before signing (off unless VET402_API_KEY is set).
+  const vet = await checkBeforePay(serviceUrl, "POST");
+  if (vet.checked && vet.recommendation === "BLOCK") {
+    throw new Error(`vet402 BLOCK for ${serviceUrl}. Refusing to sign/payment (fail closed).`);
+  }
+  console.log(vet.checked ? `vet402 check: ${vet.recommendation}` : `vet402 check: skipped${vet.note ? ` (${vet.note})` : ""}`);
   console.log("");
 
   // 3) Pay using @x402/fetch (handles 402 -> sign EIP-3009/Permit2 -> retry with payment).
