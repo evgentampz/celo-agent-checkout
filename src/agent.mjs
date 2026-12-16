@@ -18,12 +18,14 @@
  *   BUY_SERVICE_URL=... VAULT_TARGET_URL=https://example.com/login npm run demo -- "my task"
  */
 import "dotenv/config";
+import { pathToFileURL } from "node:url";
 import { createPublicClient, formatUnits, http, getAddress } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { celo } from "viem/chains";
 import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { signInWithVault } from "./agent-vault.mjs";
+import { checkBeforePay } from "./vet402.mjs";
 
 const MAX_SPEND_USD = Number(process.env.MAX_SPEND_USD || "0.05");
 const DEFAULT_SERVICE_URL = "https://gateway.usebuy.ai/chainstack/celo";
@@ -171,6 +173,15 @@ async function runX402Purchase(task) {
   console.log(`Price check OK: $${price.usd} <= $${MAX_SPEND_USD}`);
   console.log("");
 
+  // Optional, with VET402_API_KEY: vet402 is asked about this URL before the wallet signs.
+  // Only BLOCK stops the call. Any other answer, or none, leaves the call as it was.
+  const vet = await checkBeforePay(serviceUrl, "POST");
+  if (vet.checked && vet.recommendation === "BLOCK") {
+    throw new Error(
+      `vet402 BLOCK: ${serviceUrl} refused before payment (resource ${vet.resourceId.slice(0, 12)})`,
+    );
+  }
+
   // 3) Pay using @x402/fetch (handles 402 -> sign EIP-3009/Permit2 -> retry with payment).
   console.log("Step 2: signing payment locally and retrying with X-PAYMENT ...");
   // Default selector takes accepts[0] (USDC). We only hold USDT from the faucet,
@@ -268,7 +279,11 @@ async function main() {
   return result;
 }
 
-main().catch((err) => {
-  console.error("ERROR:", err?.shortMessage || err?.message || err);
-  process.exit(1);
-});
+export { runX402Purchase };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error("ERROR:", err?.shortMessage || err?.message || err);
+    process.exit(1);
+  });
+}

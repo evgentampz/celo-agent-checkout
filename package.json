@@ -7,7 +7,8 @@
   "scripts": {
     "demo": "node src/agent.mjs",
     "register": "node scripts/register-8004.mjs",
-    "check": "node --check src/attribution.mjs && node --check src/agent-vault.mjs && node --check src/agent.mjs && node --check scripts/register-8004.mjs && node --check scripts/check-tag.mjs && node --check scripts/tag-tx.mjs",
+    "check": "node --check src/attribution.mjs && node --check src/agent-vault.mjs && node --check src/vet402.mjs && node --check src/agent.mjs && node --check scripts/register-8004.mjs && node --check scripts/check-tag.mjs && node --check scripts/tag-tx.mjs",
+    "test": "PRIVATE_KEY=0x0000000000000000000000000000000000000000000000000000000000000001 node --test test/vet402.test.mjs",
     "check:tag": "node scripts/check-tag.mjs",
     "tag:tx": "node scripts/tag-tx.mjs"
   },
